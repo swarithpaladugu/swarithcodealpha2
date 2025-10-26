@@ -1,0 +1,39 @@
+/*
+ * This CSS is minimal because the templates use Tailwind CSS utility classes.
+ * We only add styles for form elements for better aesthetics.
+ */
+
+/* Target common input types for consistent styling */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #d1d5db; /* gray-300 */
+    border-radius: 8px; /* rounded-lg */
+    box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05); /* shadow-sm */
+    transition: border-color 0.2s, box-shadow 0.2s;
+    font-size: 16px;
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+textarea:focus {
+    border-color: #4f46e5; /* indigo-600 */
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.3); /* ring-indigo-300 */
+}
+
+/* Specific style for the PostForm textarea */
+textarea {
+    resize: vertical;
+    min-height: 100px;
+}
+
+/* Style the comment form input specifically */
+form.flex-space-x-2 div.flex-grow input {
+    /* Override for inline forms */
+    width: 100%;
+}

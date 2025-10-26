@@ -1,0 +1,79 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>{{ target_user.username }}'s Profile</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f9f9f9; }
+        .container { max-width: 700px; margin: auto; padding: 20px; }
+        .navbar { margin-bottom: 20px; padding: 10px; background-color: #ffebcd; border-radius: 8px; }
+        .navbar a { margin-right: 15px; text-decoration: none; color: #333; font-weight: bold; }
+        .profile-header { display: flex; justify-content: space-between; align-items: center; background-color: #ffe4e1; padding: 15px; border-radius: 8px; margin-bottom: 20px; }
+        .profile-header h2 { margin: 0; }
+        .btn-follow { padding: 6px 12px; border: none; border-radius: 20px; cursor: pointer; font-weight: bold; color: #fff; }
+        .btn-follow.following { background-color: #777; }
+        .btn-follow.not-following { background-color: #28a745; }
+        .post { background-color: #fff; padding: 10px 15px; border-radius: 8px; margin-bottom: 15px; border: 1px solid #ddd; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- Navbar -->
+    <div class="navbar">
+        {% if user.is_authenticated %}
+            Welcome, {{ user.username }} |
+            <form method="post" action="{% url 'logout' %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" style="background:none;border:none;color:blue;cursor:pointer;padding:0;">Logout</button>
+            </form> |
+            <a href="{% url 'home_feed' %}">Home</a>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a> |
+            <a href="{% url 'register' %}">Register</a>
+        {% endif %}
+    </div>
+
+    <!-- Profile Header -->
+    <div class="profile-header">
+        <h2>{{ target_user.username }}</h2>
+        <div>
+            <strong>Followers:</strong> {{ target_user.followers.count }} |
+            <strong>Following:</strong> {{ target_user.profile.following.count }}
+        </div>
+        {% if user.is_authenticated and user != target_user %}
+            <form method="post" action="{% url 'toggle_follow' target_user.id %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" class="btn-follow {% if is_following %}following{% else %}not-following{% endif %}">
+                    {% if is_following %}Following{% else %}Follow{% endif %}
+                </button>
+            </form>
+        {% endif %}
+    </div>
+
+    <!-- User posts -->
+    {% for post in posts %}
+    <div class="post">
+        <strong>{{ post.user.username }}</strong>: {{ post.content }}
+        <div>
+            <a href="{% url 'toggle_like' post.id %}">Like ({{ post.likes.count }})</a>
+        </div>
+        <div>
+            {% if user.is_authenticated %}
+            <form method="post" action="{% url 'add_comment' post.id %}">
+                {% csrf_token %}
+                {{ comment_form.as_p }}
+                <button type="submit">Comment</button>
+            </form>
+            {% endif %}
+            {% for comment in post.comments.all %}
+            <p>{{ comment.user.username }}: {{ comment.text }}</p>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+
+</div>
+</body>
+</html>

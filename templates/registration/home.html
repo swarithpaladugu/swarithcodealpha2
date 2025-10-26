@@ -1,0 +1,70 @@
+{% load static %}
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Home Feed</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #f0f8ff; }
+        .container { max-width: 700px; margin: auto; padding: 20px; }
+        .navbar { margin-bottom: 20px; padding: 10px; background-color: #ffdead; border-radius: 8px; }
+        .navbar a { margin-right: 15px; text-decoration: none; color: #333; font-weight: bold; }
+        .navbar a:hover { color: #007BFF; }
+        .post { background-color: #fff; padding: 10px 15px; border-radius: 8px; margin-bottom: 15px; border: 1px solid #ddd; }
+        .post form { margin-top: 10px; }
+        button { background-color: #28a745; color: white; border: none; padding: 5px 10px; border-radius: 5px; cursor: pointer; }
+        button:hover { background-color: #218838; }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- Navbar -->
+    <div class="navbar">
+        {% if user.is_authenticated %}
+            Welcome, {{ user.username }} |
+            <form method="post" action="{% url 'logout' %}" style="display:inline;">
+                {% csrf_token %}
+                <button type="submit" style="background:none;border:none;color:blue;cursor:pointer;padding:0;">Logout</button>
+            </form> |
+            <a href="{% url 'profile_view' user.username %}">Profile</a>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a> |
+            <a href="{% url 'register' %}">Register</a>
+        {% endif %}
+    </div>
+
+    <!-- Post form -->
+    {% if user.is_authenticated %}
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Post</button>
+    </form>
+    <hr>
+    {% endif %}
+
+    <!-- Posts -->
+    {% for post in posts %}
+    <div class="post">
+        <strong>{{ post.user.username }}</strong>: {{ post.content }}
+        <div>
+            <a href="{% url 'toggle_like' post.id %}">Like ({{ post.likes.count }})</a>
+        </div>
+        <div>
+            {% if user.is_authenticated %}
+            <form method="post" action="{% url 'add_comment' post.id %}">
+                {% csrf_token %}
+                {{ comment_form.as_p }}
+                <button type="submit">Comment</button>
+            </form>
+            {% endif %}
+            {% for comment in post.comments.all %}
+            <p>{{ comment.user.username }}: {{ comment.text }}</p>
+            {% endfor %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+</body>
+</html>
